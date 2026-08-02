@@ -1,0 +1,34 @@
+{
+  "name": "@bug-hunt/web",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "rm -rf .next .turbo"
+  },
+  "dependencies": {
+    "@bug-hunt/api-client": "workspace:*",
+    "@bug-hunt/contracts": "workspace:*",
+    "@bug-hunt/ui": "workspace:*",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@bug-hunt/eslint-config": "workspace:*",
+    "@bug-hunt/typescript-config": "workspace:*",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^15.1.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.0"
+  }
+}
