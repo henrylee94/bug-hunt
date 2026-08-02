@@ -209,3 +209,45 @@ export interface TagPublic {
   name: string;
   slug: string;
 }
+
+// ─── Attempt ──────────────────────────────────────────────────────
+export interface AttemptPublic {
+  id: string;
+  userId: string | null;
+  challengeId: string;
+  selectedOptionId: string;
+  isCorrect: boolean;
+  score: number;
+  isGuest: boolean;
+  timeTaken: number;
+  createdAt: string;
+}
+
+export interface AttemptResult {
+  attempt: AttemptPublic;
+  correctOptionId: string | null;
+  selectedOptionExplanation: string | null;
+  correctOptionExplanation: string | null;
+  correctedCode: string | null;
+  takeaway: string | null;
+  scoringBreakdown: ScoringBreakdown | null;
+}
+
+// ─── Scoring ──────────────────────────────────────────────────────
+export interface ScoringBreakdown {
+  base: number;
+  timeBonus: number;
+  streakBonus: number;
+  difficultyMultiplier: number;
+  total: number;
+}
+
+// ─── Streak ───────────────────────────────────────────────────────
+export interface StreakPublic {
+  id: string;
+  userId: string;
+  currentStreak: number;
+  longestStreak: number;
+  lastAttemptDate: string | null;
+  updatedAt: string;
+}

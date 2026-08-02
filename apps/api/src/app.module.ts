@@ -8,6 +8,9 @@ import { SessionsModule } from './sessions/sessions.module.js';
 import { ChallengesModule } from './challenges/challenges.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { TagsModule } from './tags/tags.module.js';
+import { ScoringModule } from './scoring/scoring.module.js';
+import { StreaksModule } from './streaks/streaks.module.js';
+import { AttemptsModule } from './attempts/attempts.module.js';
 import configuration from './config/configuration.js';
 
 @Module({
@@ -24,6 +27,9 @@ import configuration from './config/configuration.js';
     ChallengesModule,
     CategoriesModule,
     TagsModule,
+    ScoringModule,
+    StreaksModule,
+    AttemptsModule,
   ],
 })
 export class AppModule {}
