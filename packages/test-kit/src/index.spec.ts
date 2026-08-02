@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createMockDate, generateRandomId, sleep } from '../src/index';
+import { createMockDate, generateRandomId, sleep } from './index.js';
 
 describe('test-kit', () => {
   it('createMockDate returns a Date', () => {

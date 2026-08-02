@@ -89,3 +89,65 @@ export interface PaginatedResponse<T> {
     totalPages: number;
   };
 }
+
+// ─── User ──────────────────────────────────────────────────────────
+export interface UserProfile {
+  displayName: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  isPublic: boolean;
+}
+
+export interface UserPublic {
+  id: string;
+  email: string;
+  role: Role;
+  emailVerified: boolean;
+  createdAt: string;
+}
+
+export interface UserWithProfile extends UserPublic {
+  profile: UserProfile;
+}
+
+// ─── Session ───────────────────────────────────────────────────────
+export const SESSION_REVOKED_REASONS = [
+  'USER_LOGOUT',
+  'ADMIN_REVOKED',
+  'PASSWORD_RESET',
+  'TOKEN_REUSE',
+  'EXPIRED',
+  'ROTATED',
+  'USER_REVOKED',
+  'USER_REVOKED_ALL',
+] as const;
+
+export type SessionRevokedReason = (typeof SESSION_REVOKED_REASONS)[number];
+
+export interface SessionInfo {
+  id: string;
+  userId: string;
+  deviceLabel: string;
+  userAgentSummary: string;
+  createdAt: string;
+  lastUsedAt: string;
+  expiresAt: string;
+  revokedAt: string | null;
+  revokedReason: SessionRevokedReason | null;
+  isCurrent: boolean;
+}
+
+// ─── Auth Responses ────────────────────────────────────────────────
+export interface AuthTokens {
+  accessToken: string;
+}
+
+export interface AuthLoginResponse {
+  accessToken: string;
+  user: UserPublic;
+}
+
+export interface AuthRegisterResponse {
+  userId: string;
+  message: string;
+}
