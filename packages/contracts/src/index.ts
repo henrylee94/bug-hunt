@@ -251,3 +251,73 @@ export interface StreakPublic {
   lastAttemptDate: string | null;
   updatedAt: string;
 }
+
+// ─── Profile ──────────────────────────────────────────────────────
+export interface ProfilePublic {
+  id: string;
+  displayName: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  isPublic: boolean;
+  createdAt: string;
+}
+
+export interface ProfileStats {
+  attemptsCount: number;
+  correctCount: number;
+  accuracy: number;
+  currentStreak: number;
+  longestStreak: number;
+  badges: BadgePublic[];
+}
+
+export interface ProfileFull extends ProfilePublic {
+  stats: ProfileStats;
+}
+
+export interface UpdateProfileInput {
+  displayName?: string;
+  bio?: string | null;
+  avatarUrl?: string | null;
+  isPublic?: boolean;
+}
+
+// ─── Leaderboard ──────────────────────────────────────────────────
+export interface LeaderboardEntry {
+  rank: number;
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  totalScore: number;
+  challengesCompleted: number;
+}
+
+export type LeaderboardPeriod = 'weekly' | 'all-time';
+
+export interface LeaderboardResponse {
+  period: LeaderboardPeriod;
+  entries: LeaderboardEntry[];
+  total: number;
+}
+
+export interface UserRank {
+  rank: number;
+  totalScore: number;
+  challengesCompleted: number;
+  period: LeaderboardPeriod;
+}
+
+// ─── Badge ────────────────────────────────────────────────────────
+export interface BadgePublic {
+  id: string;
+  name: string;
+  displayName: string;
+  description: string;
+  iconUrl: string | null;
+  criteria: string;
+}
+
+export interface UserBadgePublic {
+  badge: BadgePublic;
+  awardedAt: string;
+}

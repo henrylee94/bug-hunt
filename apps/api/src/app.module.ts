@@ -11,6 +11,9 @@ import { TagsModule } from './tags/tags.module.js';
 import { ScoringModule } from './scoring/scoring.module.js';
 import { StreaksModule } from './streaks/streaks.module.js';
 import { AttemptsModule } from './attempts/attempts.module.js';
+import { ProfileModule } from './profile/profile.module.js';
+import { LeaderboardModule } from './leaderboard/leaderboard.module.js';
+import { BadgesModule } from './badges/badges.module.js';
 import configuration from './config/configuration.js';
 
 @Module({
@@ -30,6 +33,9 @@ import configuration from './config/configuration.js';
     ScoringModule,
     StreaksModule,
     AttemptsModule,
+    ProfileModule,
+    LeaderboardModule,
+    BadgesModule,
   ],
 })
 export class AppModule {}
