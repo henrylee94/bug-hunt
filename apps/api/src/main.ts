@@ -1,16 +1,22 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import helmet from 'helmet';
-import compression from 'compression';
+import { Logger } from '@nestjs/common';
 import { AppModule } from './app.module.js';
+import { setupSwagger } from './swagger.js';
+import { createValidationPipe } from './pipes/validation.pipe.js';
+import { HttpExceptionFilter, AllExceptionsFilter } from './filters/index.js';
+import { TransformResponseInterceptor, TimeoutInterceptor } from './interceptors/index.js';
 import { createLogger } from '@bug-hunt/observability';
 
+const appLogger = createLogger('bootstrap');
+
 async function bootstrap(): Promise<void> {
-  const logger = createLogger('api');
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
   });
+
+  // ─── Security ────────────────────────────────────────────────
+  const { default: helmet } = await import('helmet');
+  const { default: compression } = await import('compression');
 
   app.use(helmet());
   app.use(compression());
@@ -20,29 +26,47 @@ async function bootstrap(): Promise<void> {
     credentials: true,
   });
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: true },
-    }),
-  );
+  // ─── Body size limits ────────────────────────────────────────
+  const { json, urlencoded } = await import('express');
+  app.use(json({ limit: '1mb' }));
+  app.use(urlencoded({ extended: true, limit: '1mb' }));
 
+  // ─── Global prefix ──────────────────────────────────────────
   app.setGlobalPrefix('api/v1');
 
-  const config = new DocumentBuilder()
-    .setTitle('Bug Hunt API')
-    .setDescription('Daily code-debugging game API')
-    .setVersion('0.0.1')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+  // ─── Global pipes ───────────────────────────────────────────
+  app.useGlobalPipes(createValidationPipe());
+
+  // ─── Global filters ─────────────────────────────────────────
+  app.useGlobalFilters(new AllExceptionsFilter(), new HttpExceptionFilter());
+
+  // ─── Global interceptors ────────────────────────────────────
+  app.useGlobalInterceptors(
+    new TransformResponseInterceptor(),
+    new TimeoutInterceptor(),
+  );
+
+  // ─── Swagger ────────────────────────────────────────────────
+  setupSwagger(app);
+
+  // ─── Graceful shutdown ──────────────────────────────────────
+  app.enableShutdownHooks();
 
   const port = process.env['API_PORT'] || 4000;
   await app.listen(port);
-  logger.info(`API server running on port ${port}`);
+
+  appLogger.info(`API server running on port ${port}`, {
+    swagger: `http://localhost:${port}/api/docs`,
+  });
+
+  Logger.log(
+    `🚀 API running on http://localhost:${port}`,
+    'Bootstrap',
+  );
+  Logger.log(
+    `📚 Swagger docs at http://localhost:${port}/api/docs`,
+    'Bootstrap',
+  );
 }
 
 bootstrap().catch((err) => {

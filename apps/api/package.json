@@ -44,6 +44,7 @@
     "@bug-hunt/typescript-config": "workspace:*",
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
+    "@nestjs/testing": "^11.1.28",
     "@types/bcrypt": "^6.0.0",
     "@types/compression": "^1.7.5",
     "@types/express": "^5.0.0",

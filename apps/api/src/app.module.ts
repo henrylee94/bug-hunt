@@ -14,6 +14,11 @@ import { AttemptsModule } from './attempts/attempts.module.js';
 import { ProfileModule } from './profile/profile.module.js';
 import { LeaderboardModule } from './leaderboard/leaderboard.module.js';
 import { BadgesModule } from './badges/badges.module.js';
+import { ReportsModule } from './reports/reports.module.js';
+import { AuditModule } from './audit/audit.module.js';
+import { AdminModule } from './admin/admin.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
+import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import configuration from './config/configuration.js';
 
 @Module({
@@ -23,6 +28,7 @@ import configuration from './config/configuration.js';
       load: [configuration],
     }),
     DatabaseModule,
+    RateLimitModule,
     HealthModule,
     AuthModule,
     UsersModule,
@@ -36,6 +42,10 @@ import configuration from './config/configuration.js';
     ProfileModule,
     LeaderboardModule,
     BadgesModule,
+    ReportsModule,
+    AuditModule,
+    AdminModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}
