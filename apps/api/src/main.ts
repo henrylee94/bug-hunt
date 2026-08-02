@@ -31,6 +31,10 @@ async function bootstrap(): Promise<void> {
   app.use(json({ limit: '1mb' }));
   app.use(urlencoded({ extended: true, limit: '1mb' }));
 
+  // ─── Cookie parsing ──────────────────────────────────────────
+  const { default: cookieParser } = await import('cookie-parser');
+  app.use(cookieParser());
+
   // ─── Global prefix ──────────────────────────────────────────
   app.setGlobalPrefix('api/v1');
 

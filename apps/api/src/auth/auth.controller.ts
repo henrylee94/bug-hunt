@@ -23,6 +23,15 @@ import type {
   AuthRegisterResponse,
 } from '@bug-hunt/contracts';
 
+/** Cookie options for refresh token */
+const REFRESH_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env['NODE_ENV'] === 'production',
+  sameSite: 'lax' as const,
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  path: '/api/v1/auth', // Only sent to auth endpoints
+};
+
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
@@ -45,11 +54,14 @@ export class AuthController {
   async login(
     @Body() dto: LoginDto,
     @Req() req: Request,
-    @Res({ passthrough: true }) _res: Response,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<ApiEnvelope<AuthLoginResponse>> {
     const ip = req.ip ?? req.socket.remoteAddress ?? 'unknown';
     const userAgent = req.headers['user-agent'] ?? '';
     const result = await this.authService.login(dto, ip, userAgent);
+
+    // Set refresh token as HttpOnly cookie
+    res.cookie('refresh_token', result.refreshToken, REFRESH_COOKIE_OPTIONS);
 
     return {
       data: {
@@ -66,13 +78,17 @@ export class AuthController {
   @ApiOperation({ summary: 'Refresh access token' })
   async refresh(
     @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
     @CurrentUser() _user: JwtUser,
   ): Promise<{ data: { accessToken: string } }> {
-    // In production, refresh token comes from HttpOnly cookie
     const refreshToken = (req.cookies as Record<string, string>)?.['refresh_token'] ?? '';
     const userAgent = req.headers['user-agent'] ?? '';
     const result = await this.authService.refresh(refreshToken, userAgent);
-    return { data: result };
+
+    // Set new refresh token cookie (rotation)
+    res.cookie('refresh_token', result.refreshToken, REFRESH_COOKIE_OPTIONS);
+
+    return { data: { accessToken: result.accessToken } };
   }
 
   @Post('logout')
@@ -88,7 +104,14 @@ export class AuthController {
     const refreshToken = (req.cookies as Record<string, string>)?.['refresh_token'] ?? '';
     await this.authService.logout(user.id, refreshToken);
 
-    res.clearCookie('refresh_token');
+    // Clear refresh token cookie
+    res.clearCookie('refresh_token', {
+      httpOnly: true,
+      secure: process.env['NODE_ENV'] === 'production',
+      sameSite: 'lax',
+      path: '/api/v1/auth',
+    });
+
     return { data: { message: 'Logged out' } };
   }
 }

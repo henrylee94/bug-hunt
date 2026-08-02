@@ -1,18 +1,15 @@
-import {
-  Injectable,
-  ConflictException,
-  UnauthorizedException,
-  ForbiddenException,
-} from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { Injectable, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import * as crypto from 'node:crypto';
-import { UsersService } from '../users/users.service.js';
-import { SessionsService } from '../sessions/sessions.service.js';
+import * as crypto from 'crypto';
+import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { UsersService } from '../users/users.service.js';
+import { SessionsService } from '../sessions/sessions.service.js';
 import type { JwtPayload } from './strategies/jwt.strategy.js';
+import type { Role } from '@bug-hunt/contracts';
 
 @Injectable()
 export class AuthService {
@@ -23,19 +20,18 @@ export class AuthService {
     private readonly config: ConfigService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<{ userId: string; message: string }> {
+  async register(dto: RegisterDto) {
     const existing = await this.usersService.findByEmail(dto.email);
     if (existing) {
-      throw new ConflictException('Email already registered');
+      throw new UnauthorizedException('Email already registered');
     }
 
-    const rounds = this.config.get<number>('bcryptRounds') ?? 12;
-    const passwordHash = await bcrypt.hash(dto.password, rounds);
-
+    const passwordHash = await bcrypt.hash(dto.password, 12);
     const user = await this.usersService.create({
       email: dto.email,
       passwordHash,
       displayName: dto.displayName,
+      role: 'MEMBER' as Role,
     });
 
     return {
@@ -48,7 +44,7 @@ export class AuthService {
     dto: LoginDto,
     _ip: string,
     userAgent: string,
-  ): Promise<{ accessToken: string; user: ReturnType<UsersService['toPublic']> }> {
+  ): Promise<{ accessToken: string; refreshToken: string; user: ReturnType<UsersService['toPublic']> }> {
     const user = await this.usersService.findByEmail(dto.email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -78,6 +74,7 @@ export class AuthService {
 
     return {
       accessToken,
+      refreshToken,
       user: this.usersService.toPublic(user),
     };
   }
@@ -85,7 +82,7 @@ export class AuthService {
   async refresh(
     refreshToken: string,
     userAgent: string,
-  ): Promise<{ accessToken: string }> {
+  ): Promise<{ accessToken: string; refreshToken: string }> {
     const session = await this.sessionsService.findByRefreshToken(refreshToken);
 
     if (!session || session.revokedAt || session.expiresAt < new Date()) {
@@ -123,7 +120,7 @@ export class AuthService {
       expiresAt: new Date(Date.now() + (this.config.get<number>('jwt.refreshExpiresInMs') ?? 7 * 24 * 60 * 60 * 1000)),
     });
 
-    return { accessToken: newAccessToken };
+    return { accessToken: newAccessToken, refreshToken: newRefreshToken };
   }
 
   async logout(userId: string, refreshToken: string): Promise<void> {
@@ -137,7 +134,7 @@ export class AuthService {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
-      role: user.role as JwtPayload['role'],
+      role: user.role as Role,
     };
     return this.jwtService.sign(payload);
   }
@@ -147,10 +144,11 @@ export class AuthService {
   }
 
   private parseDeviceLabel(userAgent: string): string {
+    if (!userAgent) return 'Unknown Device';
     if (userAgent.includes('Chrome')) return 'Chrome';
     if (userAgent.includes('Firefox')) return 'Firefox';
     if (userAgent.includes('Safari')) return 'Safari';
     if (userAgent.includes('Edge')) return 'Edge';
-    return 'Unknown';
+    return userAgent.slice(0, 50);
   }
 }

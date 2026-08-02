@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ConflictException, UnauthorizedException, ForbiddenException } from '@nestjs/common';
+import { UnauthorizedException, ForbiddenException } from '@nestjs/common';
 
 // Mock bcrypt — factory must be self-contained (vitest hoists vi.mock)
 vi.mock('bcrypt', () => ({
@@ -80,11 +80,11 @@ describe('AuthService', () => {
       expect(mockUsersService.findByEmail).toHaveBeenCalledWith('test@example.com');
     });
 
-    it('should throw ConflictException if email already exists', async () => {
+    it('should throw UnauthorizedException if email already exists', async () => {
       mockUsersService.findByEmail.mockResolvedValue({ id: 'existing-user' });
 
       await expect(service.register(registerDto)).rejects.toThrow(
-        ConflictException,
+        UnauthorizedException,
       );
     });
   });
