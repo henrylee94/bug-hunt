@@ -23,6 +23,7 @@ export const CHALLENGE_STATES = [
   'DRAFT',
   'IN_REVIEW',
   'APPROVED',
+  'REJECTED',
   'SCHEDULED',
   'PUBLISHED',
   'ARCHIVED',
@@ -150,4 +151,61 @@ export interface AuthLoginResponse {
 export interface AuthRegisterResponse {
   userId: string;
   message: string;
+}
+
+// ─── Challenge ─────────────────────────────────────────────────────
+export interface ChallengePublic {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  difficulty: Difficulty;
+  state: ChallengeState;
+  authorId: string;
+  reviewerId: string | null;
+  currentRevisionId: string | null;
+  categoryId: string | null;
+  publishedAt: string | null;
+  scheduledFor: string | null;
+  revisionNumber: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChallengeRevisionPublic {
+  id: string;
+  challengeId: string;
+  revisionNumber: number;
+  problemStatement: string;
+  language: string;
+  code: string;
+  difficulty: Difficulty;
+  categoryId: string | null;
+  metadata: Record<string, unknown> | null;
+  authorId: string;
+  createdAt: string;
+}
+
+export interface ChallengeOptionPublic {
+  id: string;
+  revisionId: string;
+  displayOrder: number;
+  label: string;
+  code: string;
+  explanation: string;
+  // NOTE: isCorrect is NEVER exposed to clients before submission
+}
+
+export interface CategoryPublic {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  displayOrder: number;
+}
+
+export interface TagPublic {
+  id: string;
+  name: string;
+  slug: string;
 }
