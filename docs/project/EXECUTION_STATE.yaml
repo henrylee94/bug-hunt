@@ -1,0 +1,74 @@
+project: bug-hunt
+version: "1.0"
+current_phase: 0
+phase_status: in_progress
+
+phases:
+  - id: 0
+    name: Decisions
+    status: in_progress
+    started: "2026-08-02T11:35:00+08:00"
+    deliverables:
+      - directory_and_git: complete
+      - state_files: complete
+      - tool_adr: pending
+      - flows_and_wireframes: pending
+      - erd_draft: pending
+      - architecture_draft: pending
+      - milestone_backlog: pending
+    acceptance:
+      - v1_and_non_goals_match: pending
+      - no_unnecessary_infra: pending
+      - package_boundaries_agreed: pending
+      - local_command_plan_exists: pending
+
+  - id: 1
+    name: Foundation
+    status: pending
+    deliverables:
+      - monorepo_setup: pending
+      - app_shells: pending
+      - shared_configs: pending
+      - lint_format_types_tests: pending
+      - docker_compose: pending
+      - database_redis_mail: pending
+      - config_validation: pending
+      - health_readiness: pending
+      - structured_logging: pending
+      - initial_ci: pending
+
+  - id: 2
+    name: Auth & Permissions
+    status: pending
+
+  - id: 3
+    name: Challenge Domain
+    status: pending
+
+  - id: 4
+    name: Attempts/Game
+    status: pending
+
+  - id: 5
+    name: Profile/Leaderboard/Badges
+    status: pending
+
+  - id: 6
+    name: Reports/Audit/Admin
+    status: pending
+
+  - id: 7
+    name: Engineering Quality
+    status: pending
+
+  - id: 8
+    name: Portfolio Readiness
+    status: pending
+
+blockers: []
+
+risks:
+  - description: "Large scope requires disciplined phase gating"
+    severity: medium
+  - description: "Context limits may require session handoffs between phases"
+    severity: low
