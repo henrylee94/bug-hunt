@@ -25,9 +25,12 @@ import { UpdateChallengeDto } from './dto/update-challenge.dto.js';
 import { ReviewChallengeDto } from './dto/review-challenge.dto.js';
 import { ListChallengesDto } from './dto/list-challenges.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { ChallengeAuthorGuard } from './guards/challenge-author.guard.js';
 import type { JwtUser } from '../auth/strategies/jwt.strategy.js';
+import type { Role } from '@bug-hunt/contracts';
 import type { ApiResponse as ApiEnvelope, ChallengePublic, PaginatedResponse } from '@bug-hunt/contracts';
 
 @ApiTags('challenges')
@@ -37,11 +40,13 @@ export class ChallengesController {
 
   // ─── List / Read ───────────────────────────────────────────────
   @Get()
-  @ApiOperation({ summary: 'List challenges with filters and pagination' })
+  @ApiOperation({ summary: 'List published challenges (public)' })
   async findAll(
     @Query() query: ListChallengesDto,
   ): Promise<PaginatedResponse<ChallengePublic>> {
-    const { data, total } = await this.challengesService.findAll(query);
+    // Public listing: always filter to PUBLISHED only
+    const publicQuery = { ...query, state: 'PUBLISHED' as const };
+    const { data, total } = await this.challengesService.findAll(publicQuery);
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
     return {
@@ -70,7 +75,8 @@ export class ChallengesController {
 
   // ─── Create ────────────────────────────────────────────────────
   @Post()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('EDITOR', 'ADMIN' as Role)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a new challenge (EDITOR/ADMIN)' })
   async create(
@@ -122,7 +128,8 @@ export class ChallengesController {
   }
 
   @Post(':id/review')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN' as Role)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Review a challenge (ADMIN only)' })
   @ApiParam({ name: 'id', description: 'Challenge UUID' })
@@ -136,7 +143,8 @@ export class ChallengesController {
   }
 
   @Post(':id/schedule')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN' as Role)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Schedule an approved challenge (ADMIN only)' })
   @ApiParam({ name: 'id', description: 'Challenge UUID' })
@@ -154,10 +162,11 @@ export class ChallengesController {
   }
 
   @Post(':id/publish')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN' as Role)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Publish a scheduled challenge (ADMIN/System)' })
+  @ApiOperation({ summary: 'Publish a scheduled challenge (ADMIN only)' })
   @ApiParam({ name: 'id', description: 'Challenge UUID' })
   async publish(
     @Param('id', ParseUUIDPipe) id: string,
@@ -168,7 +177,8 @@ export class ChallengesController {
   }
 
   @Post(':id/archive')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN' as Role)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Archive a published challenge (ADMIN only)' })

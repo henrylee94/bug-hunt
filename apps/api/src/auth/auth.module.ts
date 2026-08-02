@@ -15,7 +15,7 @@ import { SessionsModule } from '../sessions/sessions.module.js';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
-        const secret = config.get<string>('jwt.accessSecret') ?? 'dev-access-secret-change-me';
+        const secret = config.getOrThrow<string>('jwt.accessSecret');
         const expiresIn = (config.get<string>('jwt.accessExpiresIn') ?? '15m') as unknown as number;
         return {
           secret,
@@ -28,6 +28,6 @@ import { SessionsModule } from '../sessions/sessions.module.js';
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],
-  exports: [AuthService],
+  exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

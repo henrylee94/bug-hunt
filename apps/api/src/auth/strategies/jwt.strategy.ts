@@ -22,7 +22,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: config.get<string>('jwt.accessSecret') ?? 'dev-access-secret-change-me',
+      secretOrKey: config.getOrThrow<string>('jwt.accessSecret'),
     });
   }
 
