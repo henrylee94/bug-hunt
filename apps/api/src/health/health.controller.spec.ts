@@ -48,8 +48,8 @@ describe('HealthController', () => {
       const result = await controller.readiness();
 
       expect(result.status).toBe('ready');
-      expect(result.checks.database.status).toBe('ok');
-      expect(result.checks.redis.status).toBe('ok');
+      expect(result.checks?.database?.status).toBe('ok');
+      expect(result.checks?.redis?.status).toBe('ok');
     });
 
     it('should throw ServiceUnavailableException when postgres returns not ok', async () => {

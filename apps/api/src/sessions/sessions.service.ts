@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThan } from 'typeorm';
+import { Repository, LessThan, IsNull } from 'typeorm';
 import { Session } from './entities/session.entity.js';
 import { SessionRevokedReason } from '@bug-hunt/contracts';
 import * as crypto from 'node:crypto';

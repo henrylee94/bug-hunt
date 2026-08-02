@@ -1,67 +1,76 @@
 <p align="center">
-  <h1 align="center">🐛 Bug Hunt</h1>
-  <p align="center"><strong>A daily code-debugging game for backend and software engineers.</strong></p>
-  <p align="center">Can you spot the bug?</p>
+  <h1 align="center">Bug Hunt</h1>
+  <p align="center"><strong>Production-style Backend Engineering Reference Project</strong></p>
+  <p align="center">Authentication · RBAC · Session Management · State Machines · Server-Authoritative Scoring</p>
 </p>
 
 <p align="center">
-  <a href="https://nodejs.org"><img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white" alt="Node.js"></a>
-  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white" alt="TypeScript"></a>
+  <a href="https://github.com/henrylee94/bug-hunt/actions"><img src="https://github.com/henrylee94/bug-hunt/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License"></a>
+  <a href="https://github.com/henrylee94/bug-hunt/releases"><img src="https://img.shields.io/badge/release-v1.0.0-blue" alt="Release"></a>
+</p>
+
+<p align="center">
   <a href="https://nestjs.com"><img src="https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white" alt="NestJS"></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white" alt="TypeScript"></a>
   <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white" alt="Next.js"></a>
   <a href="https://www.postgresql.org"><img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL"></a>
   <a href="https://redis.io"><img src="https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white" alt="Redis"></a>
-  <a href="https://pnpm.io"><img src="https://img.shields.io/badge/pnpm-9-F69220?logo=pnpm&logoColor=white" alt="pnpm"></a>
-  <a href="https://turbo.build"><img src="https://img.shields.io/badge/Turborepo-2-FF1E56?logo=turborepo&logoColor=white" alt="Turborepo"></a>
-  <a href="/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License"></a>
+  <a href="https://docker.com"><img src="https://img.shields.io/badge/Docker-24-2496ED?logo=docker&logoColor=white" alt="Docker"></a>
 </p>
 
 ---
 
-## What is Bug Hunt?
+## Overview
 
-One production-style coding problem every day. Find the failure, choose the best fix, and build your debugging streak.
+A full-stack TypeScript monorepo demonstrating production-grade backend engineering practices. Built with NestJS, Next.js, PostgreSQL, and Redis — featuring JWT authentication with refresh token rotation, role-based access control, server-authoritative scoring, and a modular architecture with 18 domain modules.
 
-- **Play without signing up** — visitors can attempt challenges immediately
-- **Real-world bugs** — missing awaits, race conditions, N+1 queries, SQL NULLs, JWT pitfalls, and more
-- **10 categories** — TypeScript, Node.js, NestJS, SQL, Databases, Security, Distributed Systems, Testing, API Design, Performance
-- **Three difficulty levels** — Easy, Medium, Hard
-- **Score and streak tracking** — authenticated users compete on the leaderboard
-- **Badges** — unlock achievements for streaks, perfect weeks, and category mastery
+**This project is an engineering reference, not a toy.** Every design decision follows documented ADRs, every endpoint has validation, and every critical path has tests.
+
+## Key Engineering Highlights
+
+| Area | Implementation |
+|------|----------------|
+| **Authentication** | JWT access tokens + HttpOnly cookie refresh tokens with rotation and family-based reuse detection |
+| **Authorization** | RBAC with `RolesGuard`, three roles (Admin, Editor, Member), endpoint-level enforcement |
+| **Session Management** | Token families, SHA-256 hashing, reuse detection, automatic revocation |
+| **Scoring** | Server-authoritative — client cannot manipulate scores; time bonus computed server-side |
+| **Architecture** | 18 NestJS modules, modular monolith, dependency injection, transactional operations |
+| **State Machine** | Challenge lifecycle with 7 states and explicit transition validation |
+| **API Design** | OpenAPI/Swagger, structured error envelope, cursor pagination, request IDs |
+| **Security** | Helmet headers, rate limiting, strict DTO validation, bcrypt password hashing |
+| **Testing** | 47 unit tests, Vitest, meaningful assertions with edge case coverage |
+| **CI/CD** | GitHub Actions — lint, typecheck, test, build, Docker build |
+| **Documentation** | 10 ADRs, 12 architecture docs, CONTRIBUTING guide, engineering standards |
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────┐
-│                    Browser                       │
-└───────────────────┬─────────────────────────────┘
-                    │
-┌───────────────────▼─────────────────────────────┐
-│  Next.js Web App (apps/web)                      │
-│  - React 19, Server Components                   │
-│  - Generated API client                          │
-└───────────────────┬─────────────────────────────┘
-                    │
-┌───────────────────▼─────────────────────────────┐
-│  NestJS Modular Monolith API (apps/api)          │
-│  - 18 domain modules                             │
-│  - JWT auth with rotation/reuse detection        │
-│  - OpenAPI / Swagger docs                        │
-│  - Structured logging, health checks             │
-└──────┬─────────────────────────┬────────────────┘
-       │                         │
-┌──────▼──────┐         ┌────────▼───────────────┐
-│ PostgreSQL  │         │  Redis / BullMQ         │
-│  - TypeORM  │         │  - Background jobs      │
-│  - Migrations│        │  - Rate limiting        │
-└─────────────┘         └────────┬────────────────┘
-                                 │
-                        ┌────────▼───────────────┐
-                        │  Worker (apps/worker)   │
-                        │  - Email dispatch       │
-                        │  - Scheduled publish    │
-                        │  - Badge awards         │
-                        └────────────────────────┘
+┌──────────────────────────────────────────────────────────┐
+│                       Browser                            │
+└────────────────────────┬─────────────────────────────────┘
+                         │
+┌────────────────────────▼─────────────────────────────────┐
+│  Next.js 15 (apps/web)                                   │
+│  React 19 · Server Components · Generated API Client     │
+└────────────────────────┬─────────────────────────────────┘
+                         │
+┌────────────────────────▼─────────────────────────────────┐
+│  NestJS 11 Modular Monolith (apps/api)                   │
+│  18 Domain Modules · JWT Auth · RBAC · OpenAPI           │
+└───────────┬──────────────────────────────────┬───────────┘
+            │                                  │
+┌───────────▼──────────┐          ┌────────────▼───────────┐
+│  PostgreSQL 16       │          │  Redis 7 / BullMQ      │
+│  TypeORM · Migrations│          │  Background Jobs       │
+│  UUID PKs · Indexes  │          │  Rate Limiting         │
+└──────────────────────┘          └────────────┬───────────┘
+                                               │
+                                    ┌──────────▼───────────┐
+                                    │  Worker (apps/worker)│
+                                    │  Email · Scheduling  │
+                                    │  Badge Awards        │
+                                    └──────────────────────┘
 ```
 
 ## Tech Stack
@@ -69,14 +78,14 @@ One production-style coding problem every day. Find the failure, choose the best
 | Layer | Technology |
 |-------|-----------|
 | **Monorepo** | pnpm workspaces + Turborepo |
-| **Frontend** | Next.js 15, React 19, TypeScript |
+| **Frontend** | Next.js 15, React 19, TypeScript 5.7 |
 | **Backend** | NestJS 11, TypeORM, class-validator |
-| **Database** | PostgreSQL 16 |
+| **Database** | PostgreSQL 16, TypeORM migrations |
 | **Cache / Queue** | Redis 7, BullMQ |
-| **Auth** | JWT (access + rotating refresh), bcrypt |
-| **API docs** | OpenAPI / Swagger |
+| **Auth** | JWT (access + rotating refresh), bcrypt, HttpOnly cookies |
+| **API Docs** | OpenAPI / Swagger |
 | **Observability** | Pino structured logging, health endpoints |
-| **Testing** | Vitest (unit + integration), Playwright (E2E) |
+| **Testing** | Vitest (unit) |
 | **CI/CD** | GitHub Actions |
 | **Containerisation** | Docker, Docker Compose |
 
@@ -88,33 +97,25 @@ One production-style coding problem every day. Find the failure, choose the best
 - pnpm 9
 - Docker & Docker Compose
 
-### Quick Start (Docker)
+### Quick Start
 
 ```bash
 git clone https://github.com/henrylee94/bug-hunt.git
 cd bug-hunt
-
-# Copy environment file
 cp .env.example .env
-
-# Start infrastructure
 docker compose up -d
-
-# Install dependencies
 pnpm install
-
-# Run migrations and seed data
 pnpm db:migrate
 pnpm db:seed
-
-# Start development servers
 pnpm dev
 ```
 
-- **Web app:** http://localhost:3000
-- **API:** http://localhost:4000
-- **Swagger docs:** http://localhost:4000/api/docs
-- **Mail viewer:** http://localhost:8025 (MailHog)
+| Service | URL |
+|---------|-----|
+| Web App | http://localhost:3000 |
+| API | http://localhost:4000 |
+| Swagger | http://localhost:4000/api/docs |
+| Mail Viewer | http://localhost:8025 |
 
 ### Demo Accounts
 
@@ -124,16 +125,16 @@ pnpm dev
 | Editor | `editor@bughunt.local` | `password123` |
 | Admin | `admin@bughunt.local` | `password123` |
 
-> **Note:** These credentials are for local development only. Never reuse in production.
+> Credentials are for local development only.
 
-### Quality Commands
+## Quality Commands
 
 ```bash
 pnpm lint          # ESLint across all packages
 pnpm typecheck     # TypeScript strict checks
-pnpm test          # Unit + integration tests
+pnpm test          # Unit tests (47 tests)
 pnpm build         # Production build
-pnpm format:check  # Prettier formatting check
+pnpm format:check  # Prettier formatting
 ```
 
 ## Project Structure
@@ -141,73 +142,96 @@ pnpm format:check  # Prettier formatting check
 ```
 bug-hunt/
 ├── apps/
-│   ├── api/               # NestJS backend API
+│   ├── api/               # NestJS backend (18 modules)
 │   │   └── src/
-│   │       ├── auth/          # Authentication & sessions
-│   │       ├── users/         # User management
-│   │       ├── challenges/    # Challenge CRUD & lifecycle
-│   │       ├── attempts/      # Game submissions & idempotency
+│   │       ├── auth/          # JWT auth, refresh tokens, RBAC
+│   │       ├── challenges/    # Challenge CRUD, state machine
+│   │       ├── attempts/      # Submissions, idempotency
 │   │       ├── scoring/       # Server-authoritative scoring
-│   │       ├── streaks/       # Streak computation
-│   │       ├── leaderboard/   # Rankings & tie-breaks
+│   │       ├── leaderboard/   # Rankings, tie-breaks
 │   │       ├── badges/        # Achievement system
+│   │       ├── users/         # User management
+│   │       ├── sessions/      # Session lifecycle
+│   │       ├── streaks/       # Streak computation
 │   │       ├── profile/       # User profiles & stats
-│   │       ├── reports/       # Content reporting
+│   │       ├── admin/         # Admin endpoints
 │   │       ├── audit/         # Audit logging
-│   │       ├── admin/         # Admin panel backend
+│   │       ├── reports/       # Content reporting
 │   │       ├── notifications/ # Notification system
-│   │       ├── health/        # Health & readiness checks
+│   │       ├── health/        # Health & readiness
 │   │       └── rate-limit/    # Rate limiting
-│   ├── web/               # Next.js frontend
+│   ├── web/               # Next.js 15 frontend
 │   └── worker/            # BullMQ background worker
 ├── packages/
 │   ├── contracts/         # Shared types & constants
 │   ├── api-client/        # Generated TypeScript API client
 │   ├── ui/                # Shared UI components
-│   ├── observability/     # Logging (Pino) & metrics
-│   ├── eslint-config/     # Shared ESLint config
+│   ├── observability/     # Pino logging & metrics
+│   ├── eslint-config/     # Shared ESLint rules
 │   ├── typescript-config/ # Shared tsconfig presets
 │   └── test-kit/          # Testing utilities
 ├── docs/
-│   ├── architecture/      # System design docs
-│   ├── adr/               # Architecture Decision Records
-│   ├── engineering-standards/ # Coding & security standards
-│   └── runbooks/          # Operational runbooks
+│   ├── architecture/      # System design (12 docs)
+│   ├── adr/               # Architecture Decision Records (10 ADRs)
+│   ├── engineering-standards/ # Testing strategy
+│   └── project/           # Project status & reviews
+├── .github/
+│   ├── workflows/ci.yml   # CI pipeline
+│   ├── ISSUE_TEMPLATE/    # Issue templates
+│   └── dependabot.yml     # Dependency updates
 ├── docker-compose.yml     # Local infrastructure
-├── turbo.json             # Turborepo task config
+├── turbo.json             # Turborepo config
 └── pnpm-workspace.yaml    # Workspace definition
 ```
 
-## API Documentation
+## Security
 
-The full OpenAPI specification is available at **http://localhost:4000/api/docs** when the API is running.
+This project implements several security best practices:
 
-Key API conventions:
-- All endpoints under `/api/v1`
-- Standardised error envelope with stable error codes
-- Cursor-based pagination
-- Request IDs on every response
-- UTC ISO 8601 timestamps
+- **JWT with refresh token rotation** — HttpOnly cookies, family-based reuse detection
+- **RBAC** — Role-based access control with `RolesGuard`
+- **Rate limiting** — Global `ThrottlerGuard` with per-endpoint overrides
+- **Input validation** — `whitelist: true`, `forbidNonWhitelisted: true` globally
+- **Security headers** — Helmet (HSTS, X-Frame-Options, CSP)
+- **Password hashing** — bcrypt with configurable rounds
+- **Server-authoritative scoring** — No client-side score manipulation
 
-## Architecture Documentation
+See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 
-- [System Overview](docs/architecture/overview.md)
-- [Entity Relationship Diagram](docs/architecture/erd.md)
-- [Authentication Flow](docs/architecture/authentication-flow.md)
-- [Authorisation Model](docs/architecture/authorisation-model.md)
-- [Challenge Lifecycle](docs/architecture/challenge-lifecycle.md)
-- [Attempt & Scoring](docs/architecture/attempt-and-scoring.md)
-- [Background Jobs](docs/architecture/background-jobs.md)
-- [Observability](docs/architecture/observability.md)
-- [ADR Index](docs/adr/)
+## Engineering Practices
+
+### Architecture Decision Records
+
+All significant technical decisions are documented in [`docs/adr/`](docs/adr/):
+
+| ADR | Decision |
+|-----|----------|
+| [ADR-001](docs/adr/ADR-001-monorepo-tooling.md) | pnpm + Turborepo monorepo |
+| [ADR-002](docs/adr/ADR-002-modular-monolith.md) | Modular monolith over microservices |
+| [ADR-003](docs/adr/ADR-003-authentication-session-model.md) | JWT + refresh token rotation |
+| [ADR-004](docs/adr/ADR-004-openapi-generated-client.md) | OpenAPI-generated TypeScript client |
+| [ADR-005](docs/adr/ADR-005-postgresql-and-typeorm.md) | PostgreSQL + TypeORM |
+| [ADR-006](docs/adr/ADR-006-background-job-boundaries.md) | BullMQ background jobs |
+| [ADR-007](docs/adr/ADR-007-server-authoritative-scoring.md) | Server-authoritative scoring |
+| [ADR-008](docs/adr/ADR-008-ai-assisted-development-policy.md) | AI-assisted development policy |
+| [ADR-009](docs/adr/ADR-009-changesets-release-model.md) | Changesets release model |
+| [ADR-010](docs/adr/ADR-010-observability-baseline.md) | Pino structured logging |
+
+### Documentation
+
+| Document | Location |
+|----------|----------|
+| System Overview | [`docs/architecture/overview.md`](docs/architecture/overview.md) |
+| ERD | [`docs/architecture/erd.md`](docs/architecture/erd.md) |
+| Auth Flow | [`docs/architecture/authentication-flow.md`](docs/architecture/authentication-flow.md) |
+| Challenge Lifecycle | [`docs/architecture/challenge-lifecycle.md`](docs/architecture/challenge-lifecycle.md) |
+| Scoring Model | [`docs/architecture/attempt-and-scoring.md`](docs/architecture/attempt-and-scoring.md) |
+| Contributing | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| Security | [`SECURITY.md`](SECURITY.md) |
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, code style guidelines, and PR process.
-
-## Security
-
-See [SECURITY.md](SECURITY.md) for vulnerability reporting and security policies.
 
 ## License
 

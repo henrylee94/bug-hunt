@@ -1,0 +1,24 @@
+# CODEOWNERS
+# These owners will be automatically requested for review
+# when a pull request modifies matching files.
+
+# Default owners for everything
+* @henrylee94
+
+# API app
+/apps/api/ @henrylee94
+
+# Web app
+/apps/web/ @henrylee94
+
+# Worker
+/apps/worker/ @henrylee94
+
+# Shared packages
+/packages/ @henrylee94
+
+# CI/CD
+/.github/ @henrylee94
+
+# Documentation
+/docs/ @henrylee94
