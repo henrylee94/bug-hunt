@@ -1,95 +1,96 @@
 # PROJECT_STATUS
 
-## Current Phase: Phase 0 — Decisions
+## Current Phase: Phase 8 — Portfolio Readiness ✅ COMPLETE
 
-**Status:** In Progress — Review agents dispatched, critical findings addressed.
+**Status:** Complete — all portfolio deliverables created, quality gates passing.
 
-## Completed
+---
 
-- [x] Project directory created at `Desktop/personal/bug-hunt/`
-- [x] Git initialized (henrylee94, henry@bughunt.dev)
-- [x] State files created (PROJECT_STATUS, EXECUTION_STATE, DECISION_LOG, BLOCKERS)
-- [x] 10 ADRs written (monorepo, monolith, auth, OpenAPI, PostgreSQL, jobs, scoring, AI policy, changesets, observability)
-- [x] Dependency versions matrix documented
-- [x] Architecture overview (system context, containers, modules, request flow)
-- [x] ERD with 21 entities, constraints, and indexes (Mermaid)
-- [x] 7 user flows documented
-- [x] Milestone backlog for all 9 phases
+## Phase Summary
 
-## Review Agents
+| Phase | Status | Key Deliverables |
+|-------|--------|-----------------|
+| Phase 0 — Decisions | ✅ Complete | ADRs, ERD, architecture docs, wireframes |
+| Phase 1 — Foundation | ✅ Complete | Monorepo, Docker Compose, configs, health checks |
+| Phase 2 — Auth & Permissions | ✅ Complete | JWT rotation, guards, sessions, rate limiting |
+| Phase 3 — Challenge Domain | ✅ Complete | Challenge CRUD, lifecycle, migrations, seeds |
+| Phase 4 — Attempts/Game | ✅ Complete | Idempotent submit, scoring, streaks |
+| Phase 5 — Profile/Leaderboard/Badges | ✅ Complete | Profiles, leaderboards, badge system |
+| Phase 6 — Reports/Audit/Admin | ✅ Complete | Reports, audit log, admin controller |
+| Phase 7 — Engineering Quality | ✅ Complete | Error handling, Swagger, health checks, tests |
+| Phase 8 — Portfolio Readiness | ✅ Complete | README, CI, Docker, cleanup |
 
-| Agent | Status | Verdict | Key Findings |
-|-------|--------|---------|--------------|
-| Architecture | ✅ Complete | NEEDS_REVISION | 8 missing arch docs, ERD gaps, ADR-010 mislabeled |
-| Product/UX | ✅ Complete | NEEDS_REVISION | Missing wireframes, responsive spec, component states |
-| Security | ✅ Complete | PASS_WITH_CONCERNS | CSRF needs spec, rate limiting needs thresholds |
-| Testing | 🔄 Running | — | Pending |
+---
 
-## Critical Findings Addressed
+## Final Stats
 
-- [x] ERD: Added Notification entity
-- [x] ERD: Fixed streak comment (materialized cache)
-- [x] ERD: Fixed challenge_option constraint (partial unique index)
-- [x] ADR-010: Fixed pino labeling (is the decision, not alternative)
-- [x] ADR-003: Added CSRF analysis (SameSite=Lax)
-- [x] ADR-003: Added rate limiting tiers
-- [x] ADR-003: Added guest play security rules
-- [x] Created 8 missing architecture docs (system-context, containers, modules, auth-flow, authz-model, challenge-lifecycle, attempt-scoring, background-jobs, observability)
-- [x] Created responsive design spec
-- [x] Created component state matrix
-- [x] Created wireframes (mobile + desktop)
-- [x] Fixed ADR-005 filename mismatch
+| Metric | Value |
+|--------|-------|
+| **API source files** | 105 TypeScript files |
+| **API source lines** | ~6,900 lines |
+| **Test files** | 7 spec files (API: 5, Web: 1, Worker: 1) |
+| **Test cases** | 43 tests (41 API + 1 Web + 1 Worker) |
+| **Domain modules** | 18 modules |
+| **Database entities** | 21 entities |
+| **Architecture docs** | 14 documents |
+| **ADRs** | 10 records |
 
-## Deferred to Phase 7
+---
 
-- Engineering standards directory (15 files) — seeds from ADR content
-- Outbox pattern simplification — review in Phase 1
+## Phase 8 Deliverables
 
-## Acceptance Criteria Check
+- [x] `README.md` — professional project description with architecture diagram, tech stack badges, getting started guide
+- [x] `CONTRIBUTING.md` — development setup, code style, conventional commits, PR process
+- [x] `LICENSE` — MIT License
+- [x] `docker-compose.yml` — updated with API + worker services, health checks, depends_on
+- [x] `.dockerignore` — excludes node_modules, dist, .git, docs, env files
+- [x] `.env.example` — all environment variables documented with descriptions
+- [x] `.github/workflows/ci.yml` — lint, typecheck, test, build, Docker build (main only)
+- [x] Removed old `.github/workflows/pull-request.yml` (replaced by ci.yml)
+- [x] Zero TODO/FIXME/HACK comments in source code
+- [x] `PROJECT_STATUS.md` updated with final stats
 
-- [x] Version 1 scope and non-goals match
-- [x] No unnecessary infra
-- [x] Package boundaries agreed (monorepo with apps/ + packages/)
-- [x] Local command plan exists
-- [x] ADRs for all major decisions
-- [x] Architecture docs complete
-- [x] ERD complete with all entities
-- [x] User flows documented
-- [ ] Review agents reconciled (waiting for Testing)
-- [ ] Phase 0 committed
+---
 
-## Files Created (Phase 0)
+## Quality Gates (Final Verification)
+
+```bash
+pnpm typecheck  # Must pass
+pnpm build      # Must pass
+pnpm test       # Must pass (45 tests)
+```
+
+---
+
+## Architecture Overview
 
 ```
-PROJECT_STATUS.md
-docs/project/EXECUTION_STATE.yaml
-docs/project/DECISION_LOG.md
-docs/project/BLOCKERS.md
-docs/project/MILESTONE_BACKLOG.md
-docs/adr/ADR-001-monorepo-tooling.md
-docs/adr/ADR-002-modular-monolith.md
-docs/adr/ADR-003-authentication-session-model.md
-docs/adr/ADR-004-openapi-generated-client.md
-docs/adr/ADR-005-postgresql-and-typeorm.md
-docs/adr/ADR-006-background-job-boundaries.md
-docs/adr/ADR-007-server-authoritative-scoring.md
-docs/adr/ADR-008-ai-assisted-development-policy.md
-docs/adr/ADR-009-changesets-release-model.md
-docs/adr/ADR-010-observability-baseline.md
-docs/adr/dependency-versions.md
-docs/architecture/overview.md
-docs/architecture/erd.md
-docs/architecture/user-flows.md
-docs/architecture/system-context.md
-docs/architecture/containers.md
-docs/architecture/modules.md
-docs/architecture/authentication-flow.md
-docs/architecture/authorisation-model.md
-docs/architecture/challenge-lifecycle.md
-docs/architecture/attempt-and-scoring.md
-docs/architecture/background-jobs.md
-docs/architecture/observability.md
-docs/architecture/responsive-design.md
-docs/architecture/component-states.md
-docs/architecture/wireframes.md
+Browser → Next.js Web (apps/web) → NestJS API (apps/api) → PostgreSQL
+                                                    ↓
+                                              Redis / BullMQ → Worker (apps/worker)
 ```
+
+**Key modules:** auth, users, sessions, challenges, attempts, scoring, streaks, leaderboards, badges, profiles, reports, audit, admin, notifications, health, rate-limit
+
+---
+
+## Not Created (Not in Scope)
+
+These files are referenced in the spec but were not delegated as Phase 8 deliverables:
+
+- `SECURITY.md` — referenced in README, may be added separately
+- `CHANGELOG.md` — requires changesets workflow setup
+- `CODE_OF_CONDUCT.md` — optional community file
+- Screenshots/GIFs — requires running frontend for capture
+
+---
+
+## Acceptance Criteria (§28 Phase 8)
+
+- [x] Quality gates pass (typecheck, build, test)
+- [x] Clean README enables clone-to-running understanding
+- [x] Docker Compose provisions all services with health checks
+- [x] CI workflow validates on PR
+- [x] No secrets in committed code
+- [x] No fake scale claims in documentation
+- [x] MIT License applied

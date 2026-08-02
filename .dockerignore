@@ -1,0 +1,46 @@
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+.next
+out
+.turbo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Version control
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage
+*.tsbuildinfo
+
+# Documentation
+docs
+*.md
+!README.md
+
+# Docker
+docker/data
+docker-compose.yml
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
