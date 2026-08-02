@@ -153,16 +153,20 @@ export class AttemptsService {
 
       const isCorrect = selectedOption.isCorrect;
 
-      // Get current streak before scoring
-      const currentStreak = await this.streaksService.getCurrentStreak(userId);
+      // Determine if this is the user's first attempt on this challenge
+      const previousAttempts = await manager.count(Attempt, {
+        where: {
+          userId,
+          challengeId: attempt.challengeId,
+          isCorrect: true,
+        },
+      });
+      const isFirstAttempt = previousAttempts === 0;
 
-      // Calculate score
+      // Calculate score (V1: server-authoritative, no time bonus)
       const scoringBreakdown = this.scoringService.calculateScore({
         isCorrect,
-        timeTaken,
-        maxTime: 300, // 5 minutes default
-        currentStreak,
-        difficulty: revision.difficulty,
+        isFirstAttempt,
       });
 
       // Update attempt

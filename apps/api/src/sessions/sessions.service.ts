@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, IsNull } from 'typeorm';
+import { Repository, LessThan } from 'typeorm';
 import { Session } from './entities/session.entity.js';
 import { SessionRevokedReason } from '@bug-hunt/contracts';
 import * as crypto from 'node:crypto';
@@ -96,7 +96,7 @@ export class SessionsService {
 
   async cleanupExpired(): Promise<number> {
     const result = await this.sessionRepo.delete({
-      expiresAt: new Date() as unknown as ReturnType<typeof IsNull>,
+      expiresAt: LessThan(new Date()),
     });
     return result.affected ?? 0;
   }

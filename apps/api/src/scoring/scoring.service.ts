@@ -1,72 +1,52 @@
 import { Injectable } from '@nestjs/common';
-import {
-  BASE_POINTS,
-  TIME_BONUS_MAX,
-  STREAK_BONUS_PER_DAY,
-  STREAK_BONUS_MAX,
-  DEFAULT_MAX_TIME_SECONDS,
-  SCORE_INCORRECT,
-  DIFFICULTY_MULTIPLIERS,
-} from './scoring.constants.js';
+import { SCORE_INCORRECT } from './scoring.constants.js';
 import type { ScoringBreakdown } from '@bug-hunt/contracts';
+
+/** Base points for a correct answer (matches contracts.SCORE_CORRECT) */
+const BASE_POINTS = 100;
+
+/** Bonus for first correct attempt (matches contracts.SCORE_FIRST_ATTEMPT_BONUS) */
+const FIRST_ATTEMPT_BONUS = 20;
 
 @Injectable()
 export class ScoringService {
   /**
    * Calculate the score for an attempt.
    *
+   * V1 Scoring Formula (server-authoritative):
+   *   correct:  BASE_POINTS + (firstAttempt ? FIRST_ATTEMPT_BONUS : 0)
+   *   incorrect: SCORE_INCORRECT (0)
+   *
    * @param isCorrect - Whether the selected option is correct
-   * @param timeTaken - Time taken in seconds
-   * @param maxTime - Maximum allowed time in seconds (default 300)
-   * @param currentStreak - User's current streak before this attempt
-   * @param difficulty - Challenge difficulty level
+   * @param isFirstAttempt - Whether this is the user's first attempt on this challenge
    * @returns Scoring breakdown with total and component scores
    */
   calculateScore(params: {
     isCorrect: boolean;
-    timeTaken: number;
-    maxTime?: number;
-    currentStreak: number;
-    difficulty: string;
+    isFirstAttempt?: boolean;
   }): ScoringBreakdown {
-    const { isCorrect, timeTaken, maxTime = DEFAULT_MAX_TIME_SECONDS, currentStreak, difficulty } = params;
+    const { isCorrect, isFirstAttempt = true } = params;
 
     if (!isCorrect) {
       return {
         base: SCORE_INCORRECT,
         timeBonus: 0,
         streakBonus: 0,
-        difficultyMultiplier: DIFFICULTY_MULTIPLIERS[difficulty] ?? 1.0,
+        difficultyMultiplier: 1.0,
         total: SCORE_INCORRECT,
       };
     }
 
-    // Base points for correct answer
+    // V1: Base points + first attempt bonus
     const base = BASE_POINTS;
-
-    // Time bonus: faster = more points, linear decay from TIME_BONUS_MAX to 0
-    const timeBonus = Math.max(
-      0,
-      Math.floor(TIME_BONUS_MAX - (timeTaken / maxTime) * TIME_BONUS_MAX),
-    );
-
-    // Streak bonus: currentStreak * STREAK_BONUS_PER_DAY, capped at STREAK_BONUS_MAX
-    const streakBonus = Math.min(
-      currentStreak * STREAK_BONUS_PER_DAY,
-      STREAK_BONUS_MAX,
-    );
-
-    // Difficulty multiplier
-    const difficultyMultiplier = DIFFICULTY_MULTIPLIERS[difficulty] ?? 1.0;
-
-    // Final score
-    const total = Math.floor((base + timeBonus + streakBonus) * difficultyMultiplier);
+    const streakBonus = isFirstAttempt ? FIRST_ATTEMPT_BONUS : 0;
+    const total = base + streakBonus;
 
     return {
       base,
-      timeBonus,
+      timeBonus: 0, // V1: no time bonus
       streakBonus,
-      difficultyMultiplier,
+      difficultyMultiplier: 1.0, // V1: no difficulty multiplier
       total,
     };
   }

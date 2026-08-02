@@ -104,11 +104,21 @@ export class LeaderboardService {
       .offset(offset)
       .getRawMany();
 
-    // Enrich with user display info
+    // Enrich with user display info (batch lookup to avoid N+1)
+    const userIds = rawEntries.map((r) => r.userId);
+    const users = userIds.length > 0
+      ? await this.userRepo
+          .createQueryBuilder('u')
+          .select(['u.id', 'u.displayName', 'u.avatarUrl'])
+          .where('u.id IN (:...userIds)', { userIds })
+          .getMany()
+      : [];
+    const userMap = new Map(users.map((u) => [u.id, u]));
+
     const entries: LeaderboardEntry[] = [];
     for (let i = 0; i < rawEntries.length; i++) {
       const raw = rawEntries[i]!;
-      const user = await this.userRepo.findOneBy({ id: raw.userId });
+      const user = userMap.get(raw.userId);
       if (!user) continue;
 
       entries.push({
