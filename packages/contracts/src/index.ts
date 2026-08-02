@@ -321,3 +321,41 @@ export interface UserBadgePublic {
   badge: BadgePublic;
   awardedAt: string;
 }
+
+// ─── Audit ───────────────────────────────────────────────────────
+export interface AuditLog {
+  id: string;
+  actorId: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+}
+
+// ─── Notifications ───────────────────────────────────────────────
+export interface Notification {
+  id: string;
+  userId: string;
+  type: string;
+  title: string;
+  message: string;
+  read: boolean;
+  readAt: string | null;
+  createdAt: string;
+}
+
+// ─── Admin ───────────────────────────────────────────────────────
+export interface AdminStats {
+  totalUsers: number;
+  totalChallenges: number;
+  publishedChallenges: number;
+  totalAttempts: number;
+  correctAttempts: number;
+  activeUsersLast7Days: number;
+  openReports: number;
+  auditLogEntries: number;
+}
