@@ -15,7 +15,7 @@
   "dependencies": {
     "@bug-hunt/contracts": "workspace:*",
     "@bug-hunt/observability": "workspace:*",
-    "bullmq": "^5.30.0",
+    "bullmq": "^6.0.8",
     "ioredis": "^5.4.1",
     "reflect-metadata": "^0.2.2"
   },
